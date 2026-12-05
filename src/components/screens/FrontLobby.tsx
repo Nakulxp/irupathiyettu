@@ -22,10 +22,10 @@ export interface FrontLobbyProps {
 }
 
 const HERO_HAND: { cardId?: CardId; faceDown?: boolean; angle: number; y: number }[] = [
-  { cardId: '9H', angle: -15, y: 18 },
+  { cardId: '9D', angle: -15, y: 18 },
   { cardId: 'QH', angle: -7.5, y: 5 },
   { cardId: 'KS', angle: 0, y: -6 },
-  { cardId: 'JS', angle: 7.5, y: 5 },
+  { cardId: 'JD', angle: 7.5, y: 5 },
   { faceDown: true, angle: 15, y: 18 },
 ];
 

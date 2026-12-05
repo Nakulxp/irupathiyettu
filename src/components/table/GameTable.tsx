@@ -266,6 +266,10 @@ export function GameTable({
   const prevCompletedNumberRef = useRef(view.lastCompletedTrick?.trickNumber ?? 0);
   const prevRoundNumberRef = useRef(view.roundNumber);
   const prevRevealedRef = useRef(view.trumpRevealed);
+  const onHoldStateChangeRef = useRef(onHoldStateChange);
+  onHoldStateChangeRef.current = onHoldStateChange;
+  const viewRef = useRef(view);
+  viewRef.current = view;
 
   const seatToDirection = useMemo<Record<Seat, DirectionKey>>(
     () =>
@@ -287,14 +291,16 @@ export function GameTable({
       prevRevealedRef.current = false;
       setHeldTrick(null);
       setSweepingTrick(false);
-      onHoldStateChange?.(false);
+      onHoldStateChangeRef.current?.(false);
     }
-  }, [view.roundNumber, onHoldStateChange]);
+  }, [view.roundNumber]);
 
-  // Sound effect on every card thrown into currentTrick + reaction toast on Jack/9!
+  // Sound effect on every card thrown into currentTrick + reaction toast on Jack!
   useEffect(() => {
-    if (view.currentTrick.length > prevTrickCountRef.current) {
-      const newest = view.currentTrick[view.currentTrick.length - 1];
+    const count = view.currentTrick.length;
+    if (count > prevTrickCountRef.current) {
+      prevTrickCountRef.current = count;
+      const newest = view.currentTrick[count - 1];
       soundEngine.playCardThrow();
       const isPower = newest.rank === 'J' || newest.rank === '9' || newest.trumpActiveAtPlay;
       const landTimer = setTimeout(() => soundEngine.playCardLand(isPower), 180);
@@ -309,7 +315,7 @@ export function GameTable({
       }
       return () => clearTimeout(landTimer);
     }
-    prevTrickCountRef.current = view.currentTrick.length;
+    prevTrickCountRef.current = count;
   }, [view.currentTrick]);
 
   // Dramatic 3D Trump Reveal Notification + Nilavilakku Chime
@@ -340,28 +346,31 @@ export function GameTable({
   ]);
 
   // Hold completed 4-card trick on the center mat for 1.35s, then sweep toward winner!
+  // Depend ONLY on primitive trickNumber/roundNumber so parent re-renders never cancel the timers.
+  const latestCompletedTrickNumber = view.lastCompletedTrick?.trickNumber ?? 0;
   useEffect(() => {
-    const latest = view.lastCompletedTrick;
+    const latest = viewRef.current.lastCompletedTrick;
     if (!latest || latest.trickNumber <= prevCompletedNumberRef.current) return;
 
     prevCompletedNumberRef.current = latest.trickNumber;
     soundEngine.playCardThrow();
-    setTimeout(() => soundEngine.playCardLand(true), 170);
+    const landTimer = setTimeout(() => soundEngine.playCardLand(true), 170);
 
     setHeldTrick(latest);
     setSweepingTrick(false);
-    onHoldStateChange?.(true);
+    onHoldStateChangeRef.current?.(true);
 
-    const myTeam = seatTeam(view.viewerSeat);
+    const v = viewRef.current;
+    const myTeam = seatTeam(v.viewerSeat);
     const weWon = latest.winnerTeam === myTeam;
     if (latest.points >= 5) {
       setToastBubble(weWon ? `Poli! +${latest.points} ✨` : `Ayyo! +${latest.points}`);
     } else if (latest.points > 0) {
-      setToastBubble(`${view.seatNames[latest.winner].split(' ')[0]} +${latest.points}`);
+      setToastBubble(`${v.seatNames[latest.winner].split(' ')[0]} +${latest.points}`);
     } else {
       setToastBubble('Zero-pt Trick');
     }
-    setTimeout(() => soundEngine.playTrickWin(latest.points >= 5 && weWon), 340);
+    const winSoundTimer = setTimeout(() => soundEngine.playTrickWin(latest.points >= 5 && weWon), 340);
 
     const sweepTimer = setTimeout(() => {
       setSweepingTrick(true);
@@ -371,14 +380,16 @@ export function GameTable({
       setHeldTrick(null);
       setSweepingTrick(false);
       setToastBubble(null);
-      onHoldStateChange?.(false);
+      onHoldStateChangeRef.current?.(false);
     }, 1450);
 
     return () => {
+      clearTimeout(landTimer);
+      clearTimeout(winSoundTimer);
       clearTimeout(sweepTimer);
       clearTimeout(clearTimer);
     };
-  }, [view.lastCompletedTrick, view.viewerSeat, view.seatNames, onHoldStateChange]);
+  }, [latestCompletedTrickNumber, view.roundNumber]);
 
   // Celebratory confetti when our team wins the match or hits Full Throttle!
   useEffect(() => {
@@ -623,31 +634,33 @@ export function GameTable({
                     <motion.div
                       key={`${activeTrickNumber}-${play.seat}-${play.cardId}`}
                       initial={{
+                        transformPerspective: 1000,
                         x: vec.launchX,
                         y: vec.launchY,
-                        z: 165,
-                        rotateX: vec.launchRotateX,
-                        rotateY: vec.launchRotateY,
-                        rotateZ: vec.launchRotateZ,
-                        scale: 1.18,
-                        opacity: 0.82,
+                        z: 220,
+                        rotateX: vec.launchRotateX * 1.15,
+                        rotateY: vec.launchRotateY * 1.15,
+                        rotateZ: vec.launchRotateZ * 1.3,
+                        scale: 1.42,
+                        opacity: 0.75,
                       }}
                       animate={{
+                        transformPerspective: 1000,
                         x: targetX,
                         y: targetY,
-                        z: isWinningCard && !sweepingTrick ? 26 : 0,
-                        rotateX: sweepingTrick ? 18 : 10, // Tactile 3D tabletop tilt!
-                        rotateY: 0,
-                        rotateZ: sweepingTrick ? restingZAngle * 2 : restingZAngle,
-                        scale: sweepingTrick ? 0.55 : isWinningCard ? 1.06 : 1,
+                        z: isWinningCard && !sweepingTrick ? 32 : 0,
+                        rotateX: sweepingTrick ? 26 : 16, // Crisp 3D tabletop resting tilt
+                        rotateY: sweepingTrick ? -14 : 0,
+                        rotateZ: sweepingTrick ? restingZAngle * 2.2 : restingZAngle,
+                        scale: sweepingTrick ? 0.52 : isWinningCard ? 1.08 : 1,
                         opacity: sweepingTrick ? 0 : 1,
                       }}
-                      exit={{ opacity: 0, scale: 0.6 }}
+                      exit={{ opacity: 0, scale: 0.55 }}
                       transition={{
                         type: 'spring',
-                        stiffness: 255,
-                        damping: 23,
-                        mass: 0.82,
+                        stiffness: 230,
+                        damping: 20,
+                        mass: 0.88,
                       }}
                       style={{
                         zIndex: isWinningCard ? 30 : 10 + idx,
@@ -655,21 +668,23 @@ export function GameTable({
                       }}
                       className="absolute pointer-events-none"
                     >
-                      {/* Dynamic 3D Ground Contact Shadow */}
+                      {/* Detached 3D Air-to-Table Ground Contact Shadow */}
                       <motion.div
                         initial={{
-                          opacity: 0.18,
-                          scale: 1.18,
-                          y: 34,
-                          filter: 'blur(14px)',
+                          opacity: 0.16,
+                          scale: 1.25,
+                          x: 16,
+                          y: 48,
+                          filter: 'blur(18px)',
                         }}
                         animate={{
-                          opacity: sweepingTrick ? 0 : 0.45,
+                          opacity: sweepingTrick ? 0 : 0.52,
                           scale: 1,
-                          y: 8,
-                          filter: 'blur(5px)',
+                          x: 4,
+                          y: 10,
+                          filter: 'blur(6px)',
                         }}
-                        transition={{ duration: 0.28 }}
+                        transition={{ duration: 0.34 }}
                         className="absolute inset-1 rounded-xl bg-black pointer-events-none"
                       />
 

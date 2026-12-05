@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Sparkles, Trophy, Eye, ShieldAlert, Check } from 'lucide-react';
 import {
@@ -13,6 +13,42 @@ import {
   SUITS,
 } from '@/engine';
 import { PlayingCard } from '@/components/cards/PlayingCard';
+import { MascotCards, MascotCard } from '@/components/ui/mascot-cards';
+
+const KERALA_MASCOT_CARDS: MascotCard[] = [
+  {
+    name: 'pacha',
+    tagline: 'Irupathiyettu\ncourt crew',
+    description: 'Noble emerald spirit\nof the King card,\nguardian of the lamp.',
+    shape: 'sprout',
+    color: '#22c55e',
+    colors: ['#166534', '#4ade80', '#eab308'],
+  },
+  {
+    name: 'kasavu',
+    tagline: 'Irupathiyettu\ncourt crew',
+    description: 'Warm golden aura\nof the Minukku Queen\nand festive borders.',
+    shape: 'pebble',
+    color: '#eab308',
+    colors: ['#b45309', '#facc15', '#fb7185'],
+  },
+  {
+    name: 'thuru',
+    tagline: 'Irupathiyettu\ncourt crew',
+    description: 'The hidden trump\nwaiting beneath the\nsnake-boat card back.',
+    shape: 'drop',
+    color: '#38bdf8',
+    colors: ['#0f766e', '#2dd4bf', '#3b82f6'],
+  },
+  {
+    name: 'monsoon',
+    tagline: 'Irupathiyettu\ncourt crew',
+    description: 'Soft evening cloud\ndrifting over the\nbanana-leaf table.',
+    shape: 'cloud',
+    color: '#a855f7',
+    colors: ['#6d28d9', '#ec4899', '#22d3ee'],
+  },
+];
 
 export function CardShowcaseModal({
   open,
@@ -21,6 +57,8 @@ export function CardShowcaseModal({
   open: boolean;
   onClose: () => void;
 }) {
+  const [tab, setTab] = useState<'cards' | 'mascot'>('cards');
+
   return (
     <AnimatePresence>
       {open && (
@@ -49,44 +87,84 @@ export function CardShowcaseModal({
             <p className="text-xs uppercase tracking-[0.25em] text-[#DFB858] font-semibold">
               Kerala Card Craft & Household Rules
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold mt-1 text-[#FAF6EC]">
-              Irupathiyettu (28) Deck & Scoring
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3 mt-1">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#FAF6EC]">
+                Irupathiyettu (28) Deck & Scoring
+              </h2>
 
-            {/* Card Art Showcase */}
-            <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4 bg-[#0C1D14]/80 rounded-2xl p-5 border border-[#DFB858]/20">
-              <div className="flex flex-col items-center text-center gap-2.5">
-                <PlayingCard cardId="JS" size="md" playable interactive3D showPointsBadge />
-                <div>
-                  <div className="text-sm font-semibold text-[#F6E3A6]">Jack · 3 Points</div>
-                  <div className="text-xs text-[#FAF6EC]/65">Nettipattam Boss Crest (Rank #1)</div>
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center text-center gap-2.5">
-                <PlayingCard cardId="KS" size="md" playable interactive3D />
-                <div>
-                  <div className="text-sm font-semibold text-[#F6E3A6]">King · Kathakali Pacha</div>
-                  <div className="text-xs text-[#FAF6EC]/65">Noble Hero + Nilavilakku</div>
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center text-center gap-2.5">
-                <PlayingCard cardId="QH" size="md" playable interactive3D />
-                <div>
-                  <div className="text-sm font-semibold text-[#F6E3A6]">Queen · Kathakali Minukku</div>
-                  <div className="text-xs text-[#FAF6EC]/65">Kasavu Gold Line-Art</div>
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center text-center gap-2.5">
-                <PlayingCard faceDown isTrumpReserve size="md" />
-                <div>
-                  <div className="text-sm font-semibold text-[#F6E3A6]">Chundan Vallam Back</div>
-                  <div className="text-xs text-[#FAF6EC]/65">Minimal Snake Boat & Waves</div>
-                </div>
+              <div className="inline-flex rounded-full bg-black/35 border border-[#DFB858]/30 p-1 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setTab('cards')}
+                  className={`px-3.5 py-1.5 rounded-full font-semibold transition cursor-pointer ${
+                    tab === 'cards' ? 'bg-[#DFB858] text-[#10241A]' : 'text-[#FAF6EC]/75'
+                  }`}
+                >
+                  28 Cards & Rules
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab('mascot')}
+                  className={`px-3.5 py-1.5 rounded-full font-semibold transition cursor-pointer ${
+                    tab === 'mascot' ? 'bg-[#DFB858] text-[#10241A]' : 'text-[#FAF6EC]/75'
+                  }`}
+                >
+                  3D Mascot Deck
+                </button>
               </div>
             </div>
+
+            {tab === 'mascot' ? (
+              <div className="mt-5 h-[520px] rounded-2xl overflow-hidden border border-[#DFB858]/25">
+                <MascotCards
+                  cards={KERALA_MASCOT_CARDS}
+                  label={'KERALA\n28 CREW'}
+                  background="#0C1D14"
+                  cardColor="#132B1F"
+                  dockColor="#163526"
+                  inactiveColor="#274E3B"
+                  textColor="#FAF6EC"
+                  mutedColor="#DFB858"
+                  demo
+                  onAction={onClose}
+                />
+              </div>
+            ) : (
+              <>
+                {/* Card Art Showcase */}
+                <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4 bg-[#0C1D14]/80 rounded-2xl p-5 border border-[#DFB858]/20">
+                  <div className="flex flex-col items-center text-center gap-2.5">
+                    <PlayingCard cardId="JD" size="md" playable interactive3D showPointsBadge />
+                    <div>
+                      <div className="text-sm font-semibold text-[#F6E3A6]">Jack ♦ · 3 Points</div>
+                      <div className="text-xs text-[#FAF6EC]/65">Nettipattam Boss Crest (Rank #1)</div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-center text-center gap-2.5">
+                    <PlayingCard cardId="KS" size="md" playable interactive3D />
+                    <div>
+                      <div className="text-sm font-semibold text-[#F6E3A6]">King · Kathakali Pacha</div>
+                      <div className="text-xs text-[#FAF6EC]/65">Noble Hero + Nilavilakku</div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-center text-center gap-2.5">
+                    <PlayingCard cardId="QH" size="md" playable interactive3D />
+                    <div>
+                      <div className="text-sm font-semibold text-[#F6E3A6]">Queen · Kathakali Minukku</div>
+                      <div className="text-xs text-[#FAF6EC]/65">Kasavu Gold Line-Art</div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-center text-center gap-2.5">
+                    <PlayingCard faceDown isTrumpReserve size="md" />
+                    <div>
+                      <div className="text-sm font-semibold text-[#F6E3A6]">Chundan Vallam Back</div>
+                      <div className="text-xs text-[#FAF6EC]/65">Embossed Snake Boat & Waves</div>
+                    </div>
+                  </div>
+                </div>
 
             {/* Rules Summary Grid */}
             <div className="mt-6 grid sm:grid-cols-2 gap-5 text-sm">
@@ -137,6 +215,8 @@ export function CardShowcaseModal({
                 </div>
               </div>
             </div>
+              </>
+            )}
           </motion.div>
         </motion.div>
       )}
