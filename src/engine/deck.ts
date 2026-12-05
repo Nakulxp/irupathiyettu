@@ -2,6 +2,7 @@ import {
   AuthoritativeState,
   CardId,
   CardInfo,
+  FilteredSeatView,
   Rank,
   RANKS,
   RelativeCompass,
@@ -178,4 +179,18 @@ export function assertDeckInvariant(state: AuthoritativeState): void {
   if (totalPoints !== 28) {
     throw new Error(`Invariant violation: expected 28 total points, found ${totalPoints}`);
   }
+}
+
+/**
+ * Pure client-side Casual tracker helper: derives unseen possibilities strictly from
+ * the viewer's own cards and publicly played tricks, never touching server secrets.
+ */
+export function computeCasualUnseenCards(view: FilteredSeatView): CardId[] {
+  const seen = new Set<CardId>([
+    ...view.myHand,
+    ...(view.myReservedCardId ? [view.myReservedCardId] : []),
+    ...view.currentTrick.map((p) => p.cardId),
+    ...view.completedTricks.flatMap((t) => t.plays.map((p) => p.cardId)),
+  ]);
+  return ALL_CARDS.filter((c) => !seen.has(c));
 }

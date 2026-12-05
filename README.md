@@ -1,36 +1,23 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Irupathiyettu (28) · Monsoon Banana Leaf Edition
 
-## Getting Started
+A modern, tactile web edition of **28 (Irupathiyettu)** — the classic Kerala four-player household trick-taking card game — built around the **v0.8 Household Specification** (`docs/SPEC-v0.8.md`).
 
-First, run the development server:
+## Highlights
+- **Authoritative v0.8 Household Engine (`src/engine`)**:
+  - 32-card deck (`J=3, 9=2, A=1, 10=1, K/Q/8/7=0` — 28 points total).
+  - First-recipient 4-Jack automatic redeal check.
+  - Two-stage auction (`14, 15, 20, 24, 28 · Full Throttle`) with private Stage 2 trump-chooser handover.
+  - Hidden *Thuru* (trump) reserve, chooser lead restrictions, mid-trick reveal cuts (`trumpActiveAtPlay`), and strict per-seat private snapshots.
+  - 4-round match scoring (`+1/-2`, `+2/-3`, `+3/-4`) with automatic Round 5 sudden-death tiebreaker.
+- **Kerala Card Craft & 3D Tabletop (`src/components`)**:
+  - Custom SVG **Kathakali Pacha** King (with brass *Nilavilakku*), **Kathakali Minukku** Queen, **Nettipattam** 3-point Boss Jack, and minimalist **Chundan Vallam** snake-boat card backs.
+  - 4-direction 3D card-throw flight trajectories, ground shadows, hover 3D tilt, drag/tap-to-throw, and synthesized WebAudio effects.
+- **Solo vs Smart Bots + 4-Player Private Online Rooms**.
+
+## Development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm test        # Runs Vitest suite across all v0.8 worked examples & acceptance cases
+npm run dev     # Starts local dev server on http://localhost:3000
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

@@ -1,7 +1,7 @@
-import { cardPointsSum, parseCard, partnerOf, seatTeam, SUITS } from './deck';
+import { cardPointsSum, parseCard, partnerOf, seatTeam } from './deck';
 import { getLegalActionSet } from './reducer';
 import { resolveTrick } from './trick';
-import { AuthoritativeState, BidValue, CardId, GameActionPayload, Seat, Suit } from './types';
+import { AuthoritativeState, BidValue, CardId, GameActionPayload, Seat, Suit, SUITS } from './types';
 
 function evaluateSuitStrength(cards: CardId[], suit: Suit): { count: number; score: number } {
   const ofSuit = cards.filter((id) => parseCard(id).suit === suit);

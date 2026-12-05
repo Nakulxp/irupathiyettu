@@ -1,26 +1,68 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-display: var(--font-display), Georgia, serif;
+  --font-mono: var(--font-mono), monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --leaf-deep: #0d2017;
+  --leaf-mid: #163324;
+  --leaf-canopy: #1e4230;
+  --kasavu-gold: #dfb858;
+  --kasavu-bright: #f6e3a6;
+  --kasavu-ivory: #faf6ec;
+  --chilli-red: #b6332b;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--leaf-deep);
+  color: var(--kasavu-ivory);
+  overflow-x: hidden;
+}
+
+/* Monsoon Banana Leaf Tabletop Texture & Brass Architectural Lines */
+.banana-leaf-surface {
+  background-color: #132c1f;
+  background-image:
+    radial-gradient(ellipse 75% 65% at 50% 48%, rgba(36, 80, 57, 0.72) 0%, rgba(18, 42, 30, 0.92) 62%, rgba(10, 25, 18, 0.99) 100%),
+    repeating-linear-gradient(
+      114deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 18px
+    ),
+    repeating-linear-gradient(
+      66deg,
+      rgba(0, 0, 0, 0.09) 0px,
+      rgba(0, 0, 0, 0.09) 2px,
+      transparent 2px,
+      transparent 26px
+    );
+}
+
+/* Subtle Kasavu gold architectural lines matching the Monsoon Banana Leaf concept */
+.kasavu-grid-lines {
+  background-image:
+    linear-gradient(to bottom, transparent 13%, rgba(223, 184, 88, 0.16) 13.2%, transparent 13.5%),
+    linear-gradient(104deg, transparent 17%, rgba(223, 184, 88, 0.11) 17.15%, transparent 17.35%),
+    linear-gradient(76deg, transparent 82.65%, rgba(223, 184, 88, 0.11) 82.85%, transparent 83%);
+}
+
+/* Custom sleek scrollbars for modals */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(13, 32, 23, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(223, 184, 88, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(223, 184, 88, 0.6);
 }

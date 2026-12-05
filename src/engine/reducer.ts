@@ -815,18 +815,6 @@ export function getSeatView(state: AuthoritativeState, viewerSeat: Seat): Filter
     BD: state.completedTricks.filter((t) => t.winnerTeam === 'BD').length,
   };
 
-  let unseenCards: CardId[] | null = null;
-  if (state.config.mode === 'CASUAL' && state.phase === 'PLAY') {
-    const known = new Set<CardId>([
-      ...myHand,
-      ...(myReservedCardId ? [myReservedCardId] : []),
-      ...state.currentTrick.map((p) => p.cardId),
-      ...state.capturedCards.AC,
-      ...state.capturedCards.BD,
-    ]);
-    unseenCards = ALL_CARDS.filter((c) => !known.has(c));
-  }
-
   let forcedPrompt: string | null = null;
   if (
     state.phase === 'PLAY' &&
@@ -900,7 +888,6 @@ export function getSeatView(state: AuthoritativeState, viewerSeat: Seat): Filter
           : [],
     liveCapturedPoints,
     capturedTrickCounts,
-    unseenCards,
 
     matchScores: { ...state.matchScores },
     roundHistory: state.roundHistory.map((r) => ({ ...r })),

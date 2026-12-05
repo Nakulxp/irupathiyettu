@@ -249,7 +249,6 @@ export interface FilteredSeatView {
   completedTricks: CompletedTrick[];
   liveCapturedPoints: Record<TeamId, number> | null;
   capturedTrickCounts: Record<TeamId, number>;
-  unseenCards: CardId[] | null;
 
   matchScores: Record<TeamId, number>;
   roundHistory: RoundSummary[];
